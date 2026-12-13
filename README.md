@@ -1,26 +1,26 @@
 # FCAL 实验
 
-在工作区根目录运行：
+在仓库根目录运行：
 
 ```bash
-./fcal-project/run.sh
+./run.sh
 ```
 
 启动脚本使用名为 `fcal` 的 Python 3.11 Conda 环境。启动时会检查当前进程能看到的所有 NVIDIA GPU，默认使用通过 CUDA 算子及精度检查的设备。脚本按需安装 PyTorch 2.8.0 的 CUDA 12.8 构建，已有 CPU 版时也会在驱动可用后自动替换。若没有可用 GPU，实验会报错退出。
 
 依赖安装完成后，默认实验可离线运行。它在 GPU 上预训练小型 Qwen2、全参数微调四个示例专家，再运行 2 → 3 → 4 的联邦实验。启动器在同一台机器上为每张所选 GPU 启动一个 PyTorch DistributedDataParallel 进程，用 NCCL 同步同一客户端训练步骤的梯度。验证集也分片到各进程，汇总后用于阶段验收。联邦客户端依次训练，LoRA 聚合和文件保存由第 0 个进程负责。
 
-`batch_size` 是每张卡的批量大小，总批量等于该值乘以所选 GPU 数。每张卡都需要容纳当前客户端的完整教师和学生模型，以及训练所需显存。默认结果写入 `fcal-project/runs/<时间戳>/`。
+`batch_size` 是每张卡的批量大小，总批量等于该值乘以所选 GPU 数。每张卡都需要容纳当前客户端的完整教师和学生模型，以及训练所需显存。默认结果写入 `runs/<时间戳>/`。
 
 ```bash
-./fcal-project/run.sh --devices 0,2
-./fcal-project/run.sh --devices 1
-./fcal-project/run.sh --stages 1
-./fcal-project/run.sh --capacity
-./fcal-project/run.sh --config fcal-project/configs/qwen.example.toml
+./run.sh --devices 0,2
+./run.sh --devices 1
+./run.sh --stages 1
+./run.sh --capacity
+./run.sh --config configs/qwen.example.toml
 ```
 
-- `--devices 0,2` 只使用进程可见的 0、2 号 GPU。若设置了 `CUDA_VISIBLE_DEVICES`，编号以环境变量筛选后的顺序为准。例如 `CUDA_VISIBLE_DEVICES=2,3 ./fcal-project/run.sh` 会自动使用可见列表中的两张卡。显式指定的卡若不可用，实验会报错退出。
+- `--devices 0,2` 只使用进程可见的 0、2 号 GPU。若设置了 `CUDA_VISIBLE_DEVICES`，编号以环境变量筛选后的顺序为准。例如 `CUDA_VISIBLE_DEVICES=2,3 ./run.sh` 会自动使用可见列表中的两张卡。显式指定的卡若不可用，实验会报错退出。
 - `--stages 1` 运行单阶段闭环。`--capacity` 分别运行秩 32、64、128 的单专家和双专家预实验，结果汇总在 `capacity.json`。
 - `--output <目录>` 指定尚不存在的输出路径。`--rank` 和 `--seed` 可覆盖普通实验的秩和随机种子。
 - 主实验退出码 `0` 表示所有请求阶段通过验收，`2` 表示修正次数耗尽后回退，`1` 表示运行出错。回退会保留上一个验收版本并结束实验。

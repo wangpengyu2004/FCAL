@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-workspace="$(cd -- "$root/.." && pwd)"
 environment="${FCAL_CONDA_ENV:-fcal}"
 backend="${FCAL_TORCH_BACKEND:-cu128}"
 case "$backend" in
     cu126|cu128|cu129) ;;
     *) echo "FCAL 的 PyTorch 2.8.0 需要 CUDA wheel：cu126、cu128 或 cu129。" >&2; exit 1 ;;
 esac
-export CONDA_PKGS_DIRS="$workspace/.conda-pkgs"
-export PIP_CACHE_DIR="$workspace/.fcal-cache/pip"
-export HF_HOME="$workspace/.fcal-cache/hf"
+export CONDA_PKGS_DIRS="$root/.conda-pkgs"
+export PIP_CACHE_DIR="$root/.fcal-cache/pip"
+export HF_HOME="$root/.fcal-cache/hf"
 export TOKENIZERS_PARALLELISM=false
 export PYTHONNOUSERSITE=1
 export PYTHONPATH="$root"

@@ -1,2 +1,7 @@
 /.conda-pkgs/
 /.fcal-cache/
+/runs/
+/models/
+/private/
+__pycache__/
+*.py[cod]
