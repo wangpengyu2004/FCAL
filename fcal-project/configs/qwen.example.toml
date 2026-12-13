@@ -1,0 +1,37 @@
+[experiment]
+devices = "auto"
+dtype = "float32"
+rank = 32
+alpha = 32
+local_rank = 16
+local_alpha = 16
+batch_size = 16
+new_steps = 40
+retain_steps = 10
+correction_steps = 24
+correction_rounds = 5
+new_target = 0.75
+epsilon = 0.10
+
+[models]
+base = "../models/base"
+
+[clients.A]
+checkpoint = "../models/expert-a"
+train = "../private/A/train.jsonl"
+validation = "../private/A/validation.jsonl"
+
+[clients.B]
+checkpoint = "../models/expert-b"
+train = "../private/B/train.jsonl"
+validation = "../private/B/validation.jsonl"
+
+[clients.C]
+checkpoint = "../models/expert-c"
+train = "../private/C/train.jsonl"
+validation = "../private/C/validation.jsonl"
+
+[clients.D]
+checkpoint = "../models/expert-d"
+train = "../private/D/train.jsonl"
+validation = "../private/D/validation.jsonl"
